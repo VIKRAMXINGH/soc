@@ -1,6 +1,4 @@
-import pypandoc
-
-markdown = r"""# Wireshark – Complete Notes (Beginner to SOC Analyst)
+# Wireshark – Complete Notes (Beginner to SOC Analyst)
 
 **Topics:** Wireshark, Packet Analysis, PCAP, Display Filters, Capture Filters, Network Protocols, SOC Investigation  
 **Level:** Beginner to Advanced
