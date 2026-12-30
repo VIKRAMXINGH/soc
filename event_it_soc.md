@@ -82,3 +82,132 @@ You can use this sheet as a quick revision reference for important Windows Secur
 ## Technical Note
 
 These Event IDs are recorded only when the relevant Windows auditing policies, PowerShell logging settings, or Sysmon configurations are enabled. Sysmon Event IDs 23 and 26 also require appropriate file deletion monitoring configuration.
+
+
+# 6. Additional Windows Security Event IDs
+
+| Event ID | Meaning | Description |
+|---|---|---|
+| **1102** | Security Log Cleared | Generated when the Windows Security audit log is cleared. This may indicate an attempt to hide malicious activity. |
+| **4672** | Special Privileges Assigned | Generated when special privileges are assigned to a new logon session. Useful for identifying privileged accounts and administrative activity. |
+| **4688** | Process Creation | Generated when a new process is created. It helps investigate suspicious process execution and command-line activity. |
+| **4689** | Process Terminated | Generated when a process exits. Useful for tracking process termination and building execution timelines. |
+| **4697** | Service Installed | Generated when a new service is installed on the system. Unexpected service installation may indicate malware persistence. |
+| **4698** | Scheduled Task Created | Generated when a scheduled task is created. Attackers may use scheduled tasks to maintain persistence. |
+| **4699** | Scheduled Task Deleted | Generated when a scheduled task is deleted. Unexpected deletion may indicate suspicious activity or evidence removal. |
+| **4700** | Scheduled Task Enabled | Generated when a scheduled task is enabled. |
+| **4701** | Scheduled Task Disabled | Generated when a scheduled task is disabled. |
+| **4702** | Scheduled Task Updated | Generated when an existing scheduled task is modified. |
+| **4719** | Audit Policy Changed | Generated when the system audit policy is changed. Unauthorized changes may reduce security monitoring visibility. |
+| **4738** | User Account Changed | Generated when a user account is modified. Analysts can investigate changes to account properties and permissions. |
+| **4740** | Account Locked Out | Generated when a user account is locked after reaching its configured lockout threshold. Repeated lockouts may indicate password attacks. |
+| **4670** | Permissions Changed | Generated when permissions on an object are changed. Unexpected permission changes may indicate unauthorized access or privilege manipulation. |
+
+# 7. Additional Sysmon Event IDs
+
+| Event ID | Meaning | Description |
+|---|---|---|
+| **5** | Process Terminated | Records when a process terminates. Useful for tracking process lifecycles. |
+| **6** | Driver Loaded | Records when a driver is loaded into the system. Unexpected driver loading may indicate kernel-level threats. |
+| **7** | Image Loaded | Records when a DLL or executable image is loaded into a process. Useful for investigating DLL side-loading and suspicious module loading. |
+| **8** | CreateRemoteThread | Detects when a process creates a thread inside another process. This behavior may indicate process injection. |
+| **10** | Process Access | Records when one process accesses another process. Useful for investigating credential theft and process injection. |
+| **12** | Registry Object Created/Deleted | Records registry key and object creation or deletion. Useful for identifying suspicious registry modifications. |
+| **13** | Registry Value Set | Records when a registry value is modified. Useful for investigating persistence through registry Run Keys. |
+| **14** | Registry Key/Value Renamed | Records registry key or value renaming activity. |
+| **16** | Sysmon Configuration Changed | Records changes to the Sysmon configuration. Unexpected changes may indicate monitoring tampering. |
+| **17** | Named Pipe Created | Records when a named pipe is created. Useful for investigating inter-process communication. |
+| **18** | Named Pipe Connected | Records when a process connects to a named pipe. |
+| **19** | WMI Filter Activity | Records WMI event filter registration. |
+| **20** | WMI Consumer Activity | Records WMI event consumer registration. |
+| **21** | WMI Consumer Filter Binding | Records the binding of a WMI event filter to a consumer. These events can help detect WMI-based persistence. |
+| **22** | DNS Query | Records DNS queries made by processes. Useful for investigating suspicious domains and command-and-control activity. |
+| **25** | Process Tampering | Detects process image manipulation techniques, such as process hollowing. |
+
+# 8. Microsoft Defender Antivirus Event IDs
+
+| Event ID | Meaning | Description |
+|---|---|---|
+| **1116** | Malware Detected | Generated when Microsoft Defender detects malware or potentially unwanted software. |
+| **1117** | Remediation Action Taken | Generated when Microsoft Defender takes action to protect the system, such as quarantine or removal. |
+| **5001** | Real-Time Protection Disabled | Generated when Microsoft Defender real-time protection is disabled. |
+| **5004** | Protection Configuration Changed | Generated when a real-time protection feature configuration changes. |
+| **5007** | Defender Configuration Changed | Generated when Microsoft Defender configuration changes. Unexpected changes may indicate security tampering. |
+
+# 9. SOC Analyst – Recommended Priority List
+
+## Windows Security – Must Know
+
+- `4624` – Successful Login
+- `4625` – Failed Login
+- `4672` – Special Privileges Assigned
+- `4688` – Process Creation
+- `4720` – User Created
+- `4724` – Password Reset Attempt
+- `4732` – Added to Local Security Group
+- `4740` – Account Locked Out
+- `1102` – Security Log Cleared
+- `4698` – Scheduled Task Created
+- `4104` – PowerShell Script Block Logging
+
+## Sysmon – Must Know
+
+- `1` – Process Creation
+- `3` – Network Connection
+- `7` – Image Loaded
+- `8` – CreateRemoteThread
+- `10` – Process Access
+- `11` – File Creation
+- `12` – Registry Object Created/Deleted
+- `13` – Registry Value Set
+- `22` – DNS Query
+- `23` – File Delete + Archive
+- `25` – Process Tampering
+- `26` – File Delete Detected
+
+## Additional Monitoring
+
+- `4697` – Service Installed
+- `4702` – Scheduled Task Updated
+- `4719` – Audit Policy Changed
+- `4738` – User Account Changed
+- `4670` – Permissions Changed
+- `1116` – Malware Detected
+- `1117` – Remediation Action Taken
+- `5001` – Real-Time Protection Disabled
+- `5007` – Defender Configuration Changed
+
+# 10. Important SOC Investigation Scenarios
+
+| Investigation Scenario | Event IDs to Correlate |
+|---|---|
+| Brute-Force Attack | 4625 → 4624 |
+| Privileged Login | 4624 + 4672 |
+| New Account and Privilege Escalation | 4720 + 4732 |
+| Suspicious Process Execution | 4688 + Sysmon 1 |
+| Scheduled Task Persistence | 4698 + 4702 |
+| Windows Service Persistence | 4697 |
+| Registry Persistence | Sysmon 12 + 13 + 14 |
+| Process Injection | Sysmon 8 + 10 |
+| DNS-Based C2 Investigation | Sysmon 22 + 3 |
+| Malware Detection and Remediation | Defender 1116 + 1117 |
+| Security Log Tampering | 1102 |
+| Defender Protection Disabled | 5001 + 5007 |
+
+# 11. Important Technical Notes
+
+- Event IDs are generated only when the relevant Windows auditing policies, logging settings, or Sysmon configurations are enabled.
+- Sysmon Event IDs depend on the configured Sysmon version and event filtering rules.
+- Event ID 23 can archive deleted files when archiving is configured.
+- Event ID 26 records file deletion without archiving.
+- Event ID 4688 process command-line details require the appropriate audit policy to be enabled.
+- Event ID 4104 requires PowerShell Script Block Logging.
+- Event ID 4732 applies to additions to local security-enabled groups.
+
+> **SOC Analyst Tip**
+>
+> Never classify an activity as malicious based on an Event ID alone.
+>
+> Always correlate timestamps, usernames, source IP addresses, process details, command lines, and related events before making a decision.
+>
+> **Remember: One Event = One Clue. Multiple Correlated Events = Better Investigation.**
